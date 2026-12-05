@@ -1,0 +1,21 @@
+{
+  "id": "deck_the_halls",
+  "title": "Deck the Halls",
+  "subtitle": "sing along",
+  "theme": "bold",
+  "intro_seconds": 2.5,
+  "seconds_per_line": 2.6,
+  "outro_seconds": 2.5,
+  "outro_text": "Fa la la la la!",
+  "caption": "Fa la la la la 🎶✨ #deckthehalls #christmas #lyrics #singalong #fyp",
+  "lines": [
+    "Deck the halls with boughs of holly",
+    "Fa la la la la, la la la la",
+    "'Tis the season to be jolly",
+    "Fa la la la la, la la la la",
+    "Don we now our gay apparel",
+    "Fa la la, la la la, la la la",
+    "Troll the ancient Yuletide carol",
+    "Fa la la la la, la la la la"
+  ]
+}
