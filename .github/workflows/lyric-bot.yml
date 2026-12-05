@@ -82,7 +82,7 @@ jobs:
           rm -f config.json
           git config user.name "lyric-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add token.enc state.json 2>/dev/null || true
+          for f in token.enc state.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet || (git commit -m "Lyric Bot: save progress" && git push)
 
       - name: Keep the videos for download
