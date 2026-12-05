@@ -62,7 +62,8 @@ jobs:
           CODE: ${{ inputs.code }}
         run: |
           echo "::add-mask::$CODE"
-          python lyric_bot.py auth --code "$CODE"
+          if [ -z "$CODE" ]; then echo "Paste the TikTok login code into the 'code' box."; exit 1; fi
+          python lyric_bot.py auth --code="$CODE"
 
       - name: Make videos only
         if: github.event_name == 'workflow_dispatch' && inputs.task == 'render'
