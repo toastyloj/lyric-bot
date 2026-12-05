@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyric Bot</title><style>:root{--bg:#120a12;--card:#1e1220;--text:#f4eef4;--muted:#b9a9bb;--accent:#ff4f81;--gold:#ffc837}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{max-width:720px;margin:0 auto;padding:48px 22px 80px}header{display:flex;align-items:center;gap:14px;margin-bottom:28px}header img{width:56px;height:56px;border-radius:14px}header a{color:var(--text);text-decoration:none;font-weight:700;font-size:22px}h1{font-size:34px;line-height:1.2;margin:0 0 8px}h2{font-size:20px;margin:32px 0 6px;color:var(--gold)}p,li{color:var(--muted)}a{color:var(--accent)}.updated{font-size:14px;color:var(--muted)}nav{margin-top:48px;padding-top:20px;border-top:1px solid #33213a;display:flex;gap:20px;font-size:15px}.card{background:var(--card);border-radius:16px;padding:22px;margin:20px 0}code{display:block;word-break:break-all;background:#000;color:var(--gold);padding:14px;border-radius:10px;font-size:15px;margin:10px 0}button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:600;cursor:pointer}section{display:none}section.on{display:block}</style></head><body><main><header><a href="./">&#9835; Lyric Bot</a></header>
+<section id="home">
+<h1>Sing-along lyric videos, made automatically</h1>
+<p>Lyric Bot is a small personal tool. It turns the lyrics of public-domain songs into vertical lyric videos with word-by-word highlighting, then sends each video to the owner's TikTok inbox as a draft. The owner adds a sound from TikTok's library, writes a caption and decides whether to post it.</p>
+<div class="card"><p style="margin:0">Lyric Bot never posts anything publicly by itself. Every video is reviewed and published by hand in the TikTok app.</p></div>
+</section>
+<section id="terms">
+<h1>Terms of Service</h1><p class="updated">Last updated: 5 December 2026</p>
+<h2>What Lyric Bot is</h2><p>Lyric Bot is a personal, non-commercial tool that creates lyric videos and uploads them to the connected TikTok account as drafts. It is run by its owner for their own use.</p>
+<h2>Using it</h2><p>By connecting a TikTok account to Lyric Bot, you allow it to upload videos to that account's TikTok inbox. Nothing is published until you review and post it yourself in the TikTok app. You can disconnect Lyric Bot at any time in TikTok under Settings and privacy, then Security and permissions, then Apps and services permissions.</p>
+<h2>Content</h2><p>Lyric Bot is only used with lyrics that are in the public domain or owned by the user. You are responsible for anything you choose to post, and for following <a href="https://www.tiktok.com/legal/terms-of-service">TikTok's Terms of Service</a> and Community Guidelines.</p>
+<h2>No warranty</h2><p>Lyric Bot is provided as is, without any guarantee that it will work without errors or interruptions. To the extent the law allows, its owner is not liable for any loss arising from its use.</p>
+<h2>Changes</h2><p>These terms may be updated from time to time. The date at the top shows when they last changed.</p>
+</section>
+<section id="privacy">
+<h1>Privacy Policy</h1><p class="updated">Last updated: 5 December 2026</p>
+<h2>What we collect</h2><p>When you connect TikTok, Lyric Bot receives an access token and basic profile information (your TikTok open ID, display name and avatar) through TikTok Login Kit. It does not collect your password, messages, contacts, location or any other data.</p>
+<h2>How it's used</h2><p>The access token is used only to upload videos created by Lyric Bot to your TikTok inbox as drafts. Basic profile information is used only to confirm which account is connected.</p>
+<h2>Where it's stored</h2><p>Tokens are stored privately on the owner's own computer. This website does not store, log or transmit any data; the redirect page only shows the login code in your own browser.</p>
+<h2>Sharing</h2><p>Lyric Bot does not sell, rent or share any information with anyone. Data is sent only to TikTok, as needed to upload videos.</p>
+<h2>Your choices</h2><p>You can revoke Lyric Bot's access at any time in the TikTok app under Settings and privacy, then Security and permissions, then Apps and services permissions. Revoking access makes the stored token stop working.</p>
+<h2>Children</h2><p>Lyric Bot is not intended for anyone under 13, or under the minimum age to use TikTok in your country.</p>
+<h2>Changes</h2><p>This policy may be updated from time to time. The date at the top shows when it last changed.</p>
+</section>
+<section id="callback">
+<h1 id="h">Connecting to TikTok…</h1>
+<div class="card" id="box" hidden><p style="margin:0">Copy this code and paste it into the command on your computer:</p>
+<code id="code"></code><button id="copy">Copy code</button>
+<p style="font-size:14px;margin-bottom:0">Then run: <span style="color:var(--text)">python lyric_bot.py auth --code &lt;the code&gt;</span><br>The code expires after a few minutes, so use it straight away.</p></div>
+<p id="err" hidden></p>
+
+</section>
+<nav><a href="./">Home</a><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav></main>
+<script>
+const q=new URLSearchParams(location.search);
+let v="home";const p=location.pathname;
+if(q.has("code")||q.has("error")||/callback/.test(p))v="callback";else if(/terms/.test(p)||location.hash=="#terms")v="terms";else if(/privacy/.test(p)||location.hash=="#privacy")v="privacy";
+document.getElementById(v).classList.add("on");
+if(v=="callback"){const c=q.get("code"),e=q.get("error");
+if(c){document.getElementById("h").textContent="TikTok connected \u2713";document.getElementById("code").textContent=c;document.getElementById("box").hidden=false;
+document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(c);document.getElementById("copy").textContent="Copied!"}catch(_){}}}
+else{document.getElementById("h").textContent="No login code found";const x=document.getElementById("err");x.hidden=false;x.textContent=e?("TikTok said: "+(q.get("error_description")||e)):"Open the login link from Lyric Bot to connect your TikTok account.";}}
+</script></body></html>
