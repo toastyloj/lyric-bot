@@ -1,0 +1,94 @@
+name: Lyric Bot
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # every day at 09:17 UTC
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "run = make + send new videos to TikTok, render = make videos only, auth = connect TikTok"
+        type: choice
+        options: [run, render, auth]
+        default: run
+      code:
+        description: "TikTok login code (only for auth)"
+        required: false
+        default: ""
+      max:
+        description: "How many videos to send this run"
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+
+concurrency: lyric-bot
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    env:
+      TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+      TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+      TIKTOK_REDIRECT_URI: https://toastyloj.github.io/lyric-bot/
+      BOT_KEY: ${{ secrets.BOT_KEY }}
+    defaults:
+      run:
+        working-directory: bot
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow numpy requests
+          mkdir -p fonts
+          curl -sSfL -o fonts/Poppins-Bold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf
+
+      - name: Unlock saved TikTok login
+        run: |
+          if [ -f token.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BOT_KEY -in token.enc -out config.json
+            sha256sum config.json > /tmp/before.sha
+          fi
+
+      - name: Connect TikTok
+        if: github.event_name == 'workflow_dispatch' && inputs.task == 'auth'
+        env:
+          CODE: ${{ inputs.code }}
+        run: |
+          echo "::add-mask::$CODE"
+          python lyric_bot.py auth --code "$CODE"
+
+      - name: Make videos only
+        if: github.event_name == 'workflow_dispatch' && inputs.task == 'render'
+        run: python lyric_bot.py run --no-upload
+
+      - name: Make videos and send to TikTok
+        if: github.event_name == 'schedule' || inputs.task == 'run'
+        run: python lyric_bot.py run --max "${{ inputs.max || '1' }}"
+
+      - name: Save login and progress
+        if: always()
+        run: |
+          if [ -f config.json ] && ! sha256sum -c /tmp/before.sha >/dev/null 2>&1; then
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BOT_KEY -in config.json -out token.enc
+          fi
+          rm -f config.json
+          git config user.name "lyric-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add token.enc state.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Lyric Bot: save progress" && git push)
+
+      - name: Keep the videos for download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lyric-videos
+          path: bot/out/*.mp4
+          if-no-files-found: ignore
+          retention-days: 14
